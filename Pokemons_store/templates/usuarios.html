@@ -1,0 +1,197 @@
+{% extends 'layout.html' %}
+
+{% block titulo %} Entrenadores {% endblock %}
+{% block contenido %}
+  <style>
+    body {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      font-family: 'Roboto', sans-serif;
+      min-height: 100vh;
+    }
+
+    .pokemon-card {
+      background: rgba(255, 255, 255, 0.95);
+      border-radius: 20px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+      backdrop-filter: blur(10px);
+      border: 2px solid rgba(255, 255, 255, 0.3);
+    }
+
+    .pokemon-header {
+      background: linear-gradient(45deg, #ff6b6b, #4ecdc4);
+      color: white;
+      border-radius: 15px 15px 0 0;
+      padding: 20px;
+      text-align: center;
+    }
+
+    .pokemon-icon {
+      font-size: 3rem;
+      margin-bottom: 10px;
+    }
+
+    .coming-soon {
+      text-align: center;
+      padding: 60px 20px;
+      color: #666;
+    }
+
+    .coming-soon i {
+      font-size: 4rem;
+      color: #ff6b6b;
+      margin-bottom: 20px;
+    }
+
+    .btn-pokemon {
+      background: linear-gradient(45deg, #ff6b6b, #4ecdc4);
+      border: none;
+      color: white;
+      padding: 12px 30px;
+      border-radius: 25px;
+      font-weight: bold;
+      transition: all 0.3s ease;
+    }
+
+    .btn-pokemon:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+      color: white;
+    }
+  </style>
+  <div class="container-fluid py-4 readable">
+    <div class="row justify-content-center">
+      <div class="col-12 col-lg-10">
+        <div class="pokemon-card">
+          <div class="pokemon-header">
+            <div class="pokemon-icon">
+              <i class="fas fa-users"></i>
+            </div>
+            <h2 class="mb-0">Gestión de Entrenadores</h2>
+            <p class="mb-0">Sistema de administración de usuarios</p>
+          </div>
+          
+          <div class="container-fluid">
+            {% if usuarios %}
+              <div class="table-responsive">
+                <table class="table table-striped table-hover">
+                  <thead class="table-dark">
+                    <tr>
+                      <th>ID</th>
+                      <th>Nombre</th>
+                      <th>Correo</th>
+                      <th>Perfil</th>8
+                      <th>Estado</th>
+                      <th>País</th>
+                      <th>Pokémon Favorito</th>
+                      <th>Fecha Registro</th>
+                      <th>Acciones</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {% for usuario in usuarios %}
+                    <tr>
+                      <td>{{ usuario.id }}</td>
+                      <td>{{ usuario.nombre }}</td>
+                      <td>{{ usuario.correo }}</td>
+                      <td>
+                        {% if usuario.perfil == 'A' %}
+                          <span class="badge bg-warning">
+                            <i class="fas fa-crown me-1"></i>Admin
+                          </span>
+                        {% else %}
+                          <span class="badge bg-info">
+                            <i class="fas fa-user me-1"></i>Usuario
+                          </span>
+                        {% endif %}
+                      </td>
+                      <td>
+                        {% if usuario.estado == 'activo' %}
+                          <span class="badge bg-success">Activo</span>
+                        {% else %}
+                          <span class="badge bg-secondary">Inactivo</span>
+                        {% endif %}
+                      </td>
+                      <td>{{ usuario.pais or 'No especificado' }}</td>
+                      <td>{{ usuario.pokemon_favorito or 'No especificado' }}</td>
+                      <td>{{ usuario.fecha_registro.strftime('%d/%m/%Y') if usuario.fecha_registro else 'N/A' }}</td>
+                      <td>
+                        <div class="btn-group" role="group">
+                          <button type="button" class="btn btn-sm btn-outline-primary" 
+                                  onclick="verPerfil({{ usuario.id }})">
+                            <i class="fas fa-eye"></i>
+                          </button>
+                          <button type="button" class="btn btn-sm btn-outline-warning" 
+                                  onclick="editarUsuario({{ usuario.id }})">
+                            <i class="fas fa-edit"></i>
+                          </button>
+                          <button type="button" class="btn btn-sm btn-outline-danger" 
+                                  onclick="eliminarUsuario({{ usuario.id }})">
+                            <i class="fas fa-trash"></i>
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                    {% endfor %}
+                  </tbody>
+                </table>
+              </div>
+              
+              <!-- Paginación -->
+              <nav aria-label="Paginación de usuarios">
+                <ul class="pagination justify-content-center">
+                  {% if page > 1 %}
+                    <li class="page-item">
+                      <a class="page-link" href="?page={{ page - 1 }}">Anterior</a>
+                    </li>
+                  {% endif %}
+                  
+                  <li class="page-item active">
+                    <span class="page-link">Página {{ page }}</span>
+                  </li>
+                  
+                  <li class="page-item">
+                    <a class="page-link" href="?page={{ page + 1 }}">Siguiente</a>
+                  </li>
+                </ul>
+              </nav>
+            {% else %}
+              <div class="coming-soon">
+                <i class="fas fa-users"></i>
+                <h3>No hay usuarios registrados</h3>
+                <p class="lead">Aún no hay entrenadores registrados en el sistema.</p>
+              </div>
+            {% endif %}
+            
+            <div class="text-center mt-4">
+              <a href="/admin" class="btn btn-pokemon me-3">
+                <i class="fas fa-arrow-left me-2"></i>Volver al Admin
+              </a>
+              <a href="/" class="btn btn-secondary-pokemon">
+                <i class="fas fa-home me-2"></i>Ir al Inicio
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function verPerfil(userId) {
+      // Implementar vista de perfil
+      alert('Ver perfil del usuario ID: ' + userId);
+    }
+    
+    function editarUsuario(userId) {
+      // Implementar edición de usuario
+      alert('Editar usuario ID: ' + userId);
+    }
+    
+    function eliminarUsuario(userId) {
+      if (confirm('¿Estás seguro de que quieres eliminar este usuario?')) {
+        // Implementar eliminación de usuario
+        alert('Eliminar usuario ID: ' + userId);
+      }
+    }
+  </script>
+{% endblock %}

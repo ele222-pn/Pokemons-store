@@ -1,0 +1,946 @@
+{% extends 'layout.html' %}
+{% block titulo %} Pokémon Store - Inventario {% endblock %}
+
+{% block contenido %}
+    <style>
+        .pokemon-inventory {
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.1) 0%, rgba(139, 92, 246, 0.1) 100%);
+            min-height: 100vh;
+            padding: 50px 0;
+        }
+
+        .inventory-header {
+            text-align: center;
+            margin-bottom: 50px;
+        }
+
+        .inventory-title {
+            font-family: 'Press Start 2P', cursive;
+            font-size: 2.5rem;
+            color: var(--pokemon-yellow);
+            text-shadow: 3px 3px 6px rgba(0, 0, 0, 0.5);
+            margin-bottom: 20px;
+            animation: pokemonTitleGlow 2s ease-in-out infinite alternate;
+        }
+
+        .inventory-subtitle {
+            font-size: 1.2rem;
+            color: white;
+            margin-bottom: 30px;
+        }
+
+        .pokemon-card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+            backdrop-filter: blur(10px);
+            border: 2px solid var(--pokemon-yellow);
+            transition: all 0.3s ease;
+            height: 100%;
+        }
+
+        .pokemon-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.3);
+        }
+
+        .pokemon-header {
+            border-radius: 15px 15px 0 0;
+            padding: 20px;
+            color: white;
+            text-align: center;
+        }
+
+        .pokemon-icon {
+            font-size: 3rem;
+            margin-bottom: 10px;
+        }
+
+        /* Estilos del Carrito Flotante (Parte Superior) */
+        .cart-float {
+            position: fixed;
+            top: 30px;
+            right: 30px;
+            width: 70px;
+            height: 70px;
+            background: linear-gradient(45deg, #ff6b6b, #4ecdc4);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            transition: all 0.3s ease;
+            z-index: 1000;
+            border: 3px solid #ffd700;
+        }
+
+        .cart-float:hover {
+            transform: scale(1.1);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.4);
+        }
+
+        .cart-float i {
+            font-size: 1.5rem;
+            color: white;
+        }
+
+        .cart-count {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background: #ff4757;
+            color: white;
+            border-radius: 50%;
+            width: 25px;
+            height: 25px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+            font-weight: bold;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+
+        .cart-item {
+            display: flex;
+            align-items: center;
+            padding: 15px;
+            border-bottom: 1px solid #eee;
+            transition: background-color 0.3s ease;
+        }
+
+        .cart-item:hover {
+            background-color: #f8f9fa;
+        }
+
+        .cart-item-image {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            margin-right: 15px;
+            object-fit: contain;
+            background: rgba(0, 0, 0, 0.1);
+            padding: 5px;
+        }
+
+        .cart-item-info {
+            flex: 1;
+        }
+
+        .cart-item-name {
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .cart-item-price {
+            color: #28a745;
+            font-weight: bold;
+        }
+
+        .cart-item-controls {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .quantity-controls {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .quantity-btn {
+            width: 30px;
+            height: 30px;
+            border: none;
+            border-radius: 50%;
+            background: #007bff;
+            color: white;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+        .quantity-btn:hover {
+            background: #0056b3;
+            transform: scale(1.1);
+        }
+
+        .quantity-display {
+            min-width: 30px;
+            text-align: center;
+            font-weight: bold;
+        }
+
+        .remove-btn {
+            background: #dc3545;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 35px;
+            height: 35px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+        .remove-btn:hover {
+            background: #c82333;
+            transform: scale(1.1);
+        }
+
+        .pokemon-info {
+            padding: 20px;
+        }
+
+        .pokemon-stats {
+            background: rgba(0, 0, 0, 0.05);
+            border-radius: 10px;
+            padding: 10px;
+            margin: 10px 0;
+        }
+
+        .pokemon-description {
+            font-size: 0.9rem;
+            line-height: 1.4;
+        }
+
+        .btn-pokemon {
+            background: linear-gradient(45deg, #ff6b6b, #4ecdc4);
+            border: none;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 20px;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+
+        .btn-pokemon:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            color: white;
+        }
+
+        .btn-secondary-pokemon {
+            background: linear-gradient(45deg, #6c757d, #495057);
+            border: none;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 20px;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+
+        .btn-secondary-pokemon:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            color: white;
+        }
+
+        .filter-card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        .stats-card {
+            background: linear-gradient(45deg, #ff6b6b, #4ecdc4);
+            color: white;
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .stats-number {
+            font-size: 2rem;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .stats-label {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+
+        @keyframes pokemonTitleGlow {
+            from { text-shadow: 3px 3px 6px rgba(0, 0, 0, 0.5); }
+            to { text-shadow: 3px 3px 6px rgba(252, 211, 77, 0.8); }
+        }
+    </style>
+    <div class="pokemon-inventory readable">
+        <div class="container">
+            <div class="inventory-header">
+                <h1 class="inventory-title">POKÉDEX INVENTARIO</h1>
+                <p class="inventory-subtitle">Descubre y compra los mejores Pokémones</p>
+            </div>
+
+            <!-- Estadísticas -->
+            {% if stats %}
+            <div class="row mb-4">
+                <div class="col-md-3">
+                    <div class="stats-card">
+                        <div class="stats-number">{{ stats.total_productos or 0 }}</div>
+                        <div class="stats-label">Total Pokémones</div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="stats-card">
+                        <div class="stats-number">{{ stats.productos_disponibles or 0 }}</div>
+                        <div class="stats-label">Disponibles</div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="stats-card">
+                        <div class="stats-number">${{ "%.0f"|format(stats.precio_promedio or 0) }}</div>
+                        <div class="stats-label">Precio Promedio</div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="stats-card">
+                        <div class="stats-number">{{ stats.stock_total or 0 }}</div>
+                        <div class="stats-label">Stock Total</div>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Filtros -->
+            <div class="filter-card">
+                <h5 class="mb-3">
+                    <i class="fas fa-filter me-2"></i>Filtros de Búsqueda
+                </h5>
+                <form method="GET" class="row g-3">
+                    <div class="col-md-4">
+                        <label class="form-label">Buscar Pokémon</label>
+                        <input type="text" name="search" class="form-control" 
+                               value="{{ current_search or '' }}" placeholder="Nombre del Pokémon...">
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">Categoría</label>
+                        <select name="categoria" class="form-select">
+                            <option value="">Todas las categorías</option>
+                            {% for cat in categorias or [] %}
+                                <option value="{{ cat }}" {% if current_categoria == cat %}selected{% endif %}>
+                                    {{ cat }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">Rareza</label>
+                        <select name="rareza" class="form-select">
+                            <option value="">Todas las rarezas</option>
+                            <option value="comun" {% if current_rareza == 'comun' %}selected{% endif %}>Común</option>
+                            <option value="raro" {% if current_rareza == 'raro' %}selected{% endif %}>Raro</option>
+                            <option value="epico" {% if current_rareza == 'epico' %}selected{% endif %}>Épico</option>
+                            <option value="legendario" {% if current_rareza == 'legendario' %}selected{% endif %}>Legendario</option>
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label">&nbsp;</label>
+                        <button type="submit" class="btn btn-pokemon w-100">
+                            <i class="fas fa-search me-1"></i>Filtrar
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Grid de Productos -->
+            {% if productos %}
+            <div class="row">
+                {% for producto in productos %}
+                <div class="col-lg-3 col-md-4 col-sm-6 mb-4">
+                    <div class="pokemon-card">
+                        <!-- Header del Pokémon -->
+                        <div class="pokemon-header" style="background: linear-gradient(45deg, #ff6b6b, #4ecdc4);">
+                            <div class="pokemon-image" style="margin-bottom: 15px;">
+                                <img src="{{ producto.imagen }}" alt="{{ producto.nombre }}" 
+                                     style="width: 80px; height: 80px; object-fit: contain; background: rgba(255,255,255,0.2); border-radius: 50%; padding: 10px;">
+                            </div>
+                            <h5 class="mb-0">{{ producto.nombre }}</h5>
+                            <span class="badge" style="background-color: #ffd700;">
+                                {{ producto.rareza }}
+                            </span>
+                        </div>
+                        
+                        <!-- Información del Pokémon -->
+                        <div class="pokemon-info">
+                            <div class="row mb-2">
+                                <div class="col-6">
+                                    <small class="text-muted">Tipo:</small><br>
+                                    <strong>{{ producto.categoria }}</strong>
+                                </div>
+                                <div class="col-6">
+                                    <small class="text-muted">Nivel:</small><br>
+                                    <strong>{{ producto.nivel }}</strong>
+                                </div>
+                            </div>
+                            
+                            <div class="row mb-2">
+                                <div class="col-6">
+                                    <small class="text-muted">Precio:</small><br>
+                                    <strong class="text-success">${{ "%.0f"|format(producto.precio) }}</strong>
+                                </div>
+                                <div class="col-6">
+                                    <small class="text-muted">Stock:</small><br>
+                                    <strong class="{% if producto.cantidad > 0 %}text-success{% else %}text-danger{% endif %}">
+                                        {{ producto.cantidad }}
+                                    </strong>
+                                </div>
+                            </div>
+                            
+                            <!-- Estadísticas -->
+                            <div class="pokemon-stats">
+                                <small class="text-muted d-block mb-1">Estadísticas:</small>
+                                <div class="row text-center">
+                                    <div class="col-3">
+                                        <small>ATK</small><br>
+                                        <strong>{{ producto.ataque }}</strong>
+                                    </div>
+                                    <div class="col-3">
+                                        <small>DEF</small><br>
+                                        <strong>{{ producto.defensa }}</strong>
+                                    </div>
+                                    <div class="col-3">
+                                        <small>VEL</small><br>
+                                        <strong>{{ producto.velocidad }}</strong>
+                                    </div>
+                                    <div class="col-3">
+                                        <small>HP</small><br>
+                                        <strong>{{ producto.hp }}</strong>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Descripción -->
+                            {% if producto.descripcion %}
+                            <p class="pokemon-description small text-muted mb-3">
+                                {{ producto.descripcion[:100] }}{% if producto.descripcion|length > 100 %}...{% endif %}
+                            </p>
+                            {% endif %}
+                            
+                            <!-- Botones de Acción -->
+                            <div class="d-grid gap-2">
+                                <a href="/producto/{{ producto.id }}" class="btn btn-outline-primary btn-sm">
+                                    <i class="fas fa-eye me-1"></i>Ver Detalles
+                                </a>
+                                {% if producto.cantidad > 0 %}
+                                  <button class="btn btn-pokemon btn-sm" onclick='addToCart({{ producto.id }}, {{ producto.nombre | tojson }}, {{ "%.2f"|format(producto.precio) }}, {{ producto.imagen | tojson }})'>
+                                      <i class="fas fa-shopping-cart me-1"></i>Agregar al Carrito
+                                  </button>
+                                {% else %}
+                                  <button class="btn btn-secondary btn-sm" disabled>
+                                      <i class="fas fa-times me-1"></i>No Disponible
+                                  </button>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            
+            <!-- Paginación -->
+            <nav aria-label="Paginación de productos">
+                <ul class="pagination justify-content-center">
+                    {% if page > 1 %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ page - 1 }}{% if current_categoria %}&categoria={{ current_categoria }}{% endif %}{% if current_rareza %}&rareza={{ current_rareza }}{% endif %}{% if current_search %}&search={{ current_search }}{% endif %}">Anterior</a>
+                        </li>
+                    {% endif %}
+                    
+                    <li class="page-item active">
+                        <span class="page-link">Página {{ page }}</span>
+                    </li>
+                    
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ page + 1 }}{% if current_categoria %}&categoria={{ current_categoria }}{% endif %}{% if current_rareza %}&rareza={{ current_rareza }}{% endif %}{% if current_search %}&search={{ current_search }}{% endif %}">Siguiente</a>
+                    </li>
+                </ul>
+            </nav>
+            {% else %}
+            <div class="pokemon-card text-center">
+                <div class="pokemon-icon" style="font-size: 4rem; color: #ff6b6b; margin-bottom: 20px;">
+                    <i class="fas fa-box-open"></i>
+                </div>
+                <h3>No hay productos disponibles</h3>
+                <p class="lead">No se encontraron Pokémones con los filtros seleccionados.</p>
+                <a href="/productos" class="btn btn-pokemon">
+                    <i class="fas fa-refresh me-2"></i>Ver Todos los Productos
+                </a>
+            </div>
+            {% endif %}
+            
+            <div class="text-center mt-4">
+                <a href="/user" class="btn btn-pokemon me-3">
+                    <i class="fas fa-arrow-left me-2"></i>Volver al Dashboard
+                </a>
+                <a href="/" class="btn btn-secondary-pokemon">
+                    <i class="fas fa-home me-2"></i>Ir al Inicio
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Carrito de Compras Flotante (Parte Superior) -->
+    <div id="cart-float" class="cart-float" onclick="toggleCart()">
+        <i class="fas fa-shopping-cart"></i>
+        <span id="cart-count" class="cart-count">0</span>
+    </div>
+
+    <!-- Modal del Carrito -->
+    <div class="modal fade" id="cartModal" tabindex="-1" aria-labelledby="cartModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header" style="background: linear-gradient(135deg, #3B82F6, #8B5CF6); color: white;">
+                    <h5 class="modal-title" id="cartModalLabel">
+                        <i class="fas fa-shopping-cart me-2"></i>🛒 Mi Carrito Pokémon
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div id="cart-items">
+                        <!-- Los items del carrito se cargarán aquí -->
+                    </div>
+                    <div id="cart-empty" class="text-center py-5" style="display: none;">
+                        <i class="fas fa-shopping-cart fa-3x text-muted mb-3"></i>
+                        <h5 class="text-muted">Tu carrito está vacío</h5>
+                        <p class="text-muted">¡Agrega algunos Pokémones para comenzar!</p>
+                    </div>
+                </div>
+                <div class="modal-footer" style="background: #f8f9fa; border-top: 3px solid #ffd700;">
+                    <div class="d-flex justify-content-between w-100 align-items-center">
+                        <div>
+                            <h4 class="mb-0 text-success">
+                                <i class="fas fa-coins me-2"></i>Total: $<span id="cart-total">0.00</span>
+                            </h4>
+                            <small class="text-muted">Precio final con todos los items</small>
+                        </div>
+                        <div>
+                            <button type="button" class="btn btn-outline-secondary me-2" data-bs-dismiss="modal">
+                                <i class="fas fa-arrow-left me-1"></i>Seguir Comprando
+                            </button>
+                            <button type="button" class="btn btn-success btn-lg" onclick="proceedToCheckout()">
+                                <i class="fas fa-credit-card me-2"></i>Finalizar Compra
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de Agregado con Éxito -->
+    <div class="modal fade" id="addedModal" tabindex="-1" aria-labelledby="addedModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-sm modal-dialog-centered">
+            <div class="modal-content" style="border: 3px solid #ffd700; border-radius: 16px; overflow: hidden;">
+                <div class="modal-header" style="background: linear-gradient(135deg, #ff6b6b, #4ecdc4); color: white;">
+                    <h5 class="modal-title" id="addedModalLabel">
+                        <i class="fas fa-pokeball me-2"></i>Agregado con éxito
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body text-center" style="background: linear-gradient(135deg, rgba(59,130,246,0.06), rgba(139,92,246,0.06));">
+                    <img id="added-image" src="" alt="Pokémon" style="width: 90px; height: 90px; object-fit: contain; background: rgba(255,255,255,0.9); border-radius: 50%; padding: 10px; border: 2px solid #ffd700;">
+                    <h6 class="mt-3 mb-1" id="added-name" style="font-weight: 700;"></h6>
+                    <span class="badge" style="background-color: #ffd700; color: #333;">Se añadió al carrito</span>
+                    <div class="mt-3">
+                        <div style="font-size: 0.9rem; color: #333;">
+                            <i class="fas fa-shopping-cart me-1" style="color:#10B981"></i>
+                            Items en carrito: <strong id="added-count">0</strong>
+                        </div>
+                        <div style="font-size: 0.9rem; color: #333;">
+                            <i class="fas fa-coins me-1" style="color:#F59E0B"></i>
+                            Total: $<strong id="added-total">0.00</strong>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer d-flex justify-content-between" style="background: #f8f9fa; border-top: 3px solid #ffd700;">
+                    <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">
+                        <i class="fas fa-arrow-left me-1"></i>Seguir comprando
+                    </button>
+                    <button type="button" class="btn btn-success btn-sm" data-bs-dismiss="modal" onclick="toggleCart()">
+                        <i class="fas fa-shopping-cart me-1"></i>Ver carrito
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    
+    <script>
+        // Sistema de Carrito de Compras
+        let cart = JSON.parse(localStorage.getItem('pokemonCart')) || [];
+        
+        // Inicializar carrito al cargar la página
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('DOM cargado, inicializando carrito...');
+            updateCartUI();
+            console.log('Carrito inicializado correctamente');
+        });
+        
+        // También inicializar cuando la ventana esté completamente cargada
+        window.addEventListener('load', function() {
+            console.log('Ventana completamente cargada, verificando carrito...');
+            updateCartUI();
+        });
+
+        // Agregar producto al carrito
+        function addToCart(id, name, price, image) {
+            console.log('Agregando al carrito:', {id, name, price, image});
+            
+            const existingItem = cart.find(item => item.id === id);
+            
+            if (existingItem) {
+                existingItem.quantity += 1;
+                console.log('Producto existente, cantidad actualizada:', existingItem.quantity);
+            } else {
+                cart.push({
+                    id: id,
+                    name: name,
+                    price: price,
+                    image: image,
+                    quantity: 1
+                });
+                console.log('Producto nuevo agregado al carrito');
+            }
+            
+            console.log('Carrito actual:', cart);
+            saveCart();
+            updateCartUI();
+            // Animar contador del carrito
+            const cc = document.getElementById('cart-count');
+            if (cc) {
+                cc.classList.remove('cart-pop');
+                // forzar reflow para reiniciar la animación
+                void cc.offsetWidth;
+                cc.classList.add('cart-pop');
+            }
+            // Animar icono y botón flotante del carrito
+            const cartIcon = document.querySelector('#cart-float i');
+            if (cartIcon) {
+                cartIcon.classList.remove('cart-shake');
+                void cartIcon.offsetWidth;
+                cartIcon.classList.add('cart-shake');
+            }
+            const cartButton = document.getElementById('cart-float');
+            if (cartButton) {
+                cartButton.classList.remove('cart-glow');
+                void cartButton.offsetWidth;
+                cartButton.classList.add('cart-glow');
+            }
+            showAddedModal(name, image);
+        }
+
+        // Mostrar modal de agregado con éxito
+        function showAddedModal(name, image) {
+            const nameEl = document.getElementById('added-name');
+            const imgEl = document.getElementById('added-image');
+            const countEl = document.getElementById('added-count');
+            const totalEl = document.getElementById('added-total');
+            if (nameEl) nameEl.textContent = name;
+            if (imgEl) imgEl.src = image || '';
+            // calcular totales actuales
+            const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
+            const totalPrice = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+            if (countEl) countEl.textContent = totalItems;
+            if (totalEl) totalEl.textContent = totalPrice.toFixed(2);
+            const modalEl = document.getElementById('addedModal');
+            const modal = new bootstrap.Modal(modalEl);
+            modal.show();
+            // Autocerrar a los 1.5s si el usuario no interactúa
+            setTimeout(() => {
+                const isShown = modalEl.classList.contains('show');
+                if (isShown) {
+                    modal.hide();
+                }
+            }, 1500);
+        }
+
+        // Remover producto del carrito
+        function removeFromCart(id) {
+            cart = cart.filter(item => item.id !== id);
+            saveCart();
+            updateCartUI();
+        }
+
+        // Actualizar cantidad de un producto
+        function updateQuantity(id, change) {
+            const item = cart.find(item => item.id === id);
+            if (item) {
+                item.quantity += change;
+                if (item.quantity <= 0) {
+                    removeFromCart(id);
+                } else {
+                    saveCart();
+                    updateCartUI();
+                }
+            }
+        }
+
+        // Guardar carrito en localStorage
+        function saveCart() {
+            localStorage.setItem('pokemonCart', JSON.stringify(cart));
+        }
+
+        // Actualizar interfaz del carrito
+        function updateCartUI() {
+            console.log('Actualizando UI del carrito, items:', cart.length);
+            
+            const cartCount = document.getElementById('cart-count');
+            const cartItems = document.getElementById('cart-items');
+            const cartEmpty = document.getElementById('cart-empty');
+            const cartTotal = document.getElementById('cart-total');
+            
+            // Verificar que los elementos existan
+            if (!cartCount) {
+                console.error('Elemento cart-count no encontrado');
+                return;
+            }
+            if (!cartItems) {
+                console.error('Elemento cart-items no encontrado');
+                return;
+            }
+            if (!cartEmpty) {
+                console.error('Elemento cart-empty no encontrado');
+                return;
+            }
+            if (!cartTotal) {
+                console.error('Elemento cart-total no encontrado');
+                return;
+            }
+            
+            // Actualizar contador
+            const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
+            cartCount.textContent = totalItems;
+            console.log('Contador actualizado:', totalItems);
+            
+            // Mostrar/ocultar carrito vacío
+            if (cart.length === 0) {
+                cartItems.style.display = 'none';
+                cartEmpty.style.display = 'block';
+            } else {
+                cartItems.style.display = 'block';
+                cartEmpty.style.display = 'none';
+                
+                // Generar HTML de items
+                cartItems.innerHTML = cart.map(item => `
+                    <div class="cart-item">
+                        <img src="${item.image}" alt="${item.name}" class="cart-item-image">
+                        <div class="cart-item-info">
+                            <div class="cart-item-name">${item.name}</div>
+                            <div class="cart-item-price">$${item.price.toFixed(2)}</div>
+                        </div>
+                        <div class="cart-item-controls">
+                            <div class="quantity-controls">
+                                <button class="quantity-btn" onclick="updateQuantity(${item.id}, -1)">-</button>
+                                <span class="quantity-display">${item.quantity}</span>
+                                <button class="quantity-btn" onclick="updateQuantity(${item.id}, 1)">+</button>
+                            </div>
+                            <button class="remove-btn" onclick="removeFromCart(${item.id})" title="Eliminar">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                `).join('');
+            }
+            
+            // Actualizar total
+            const total = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+            cartTotal.textContent = total.toFixed(2);
+            console.log('Total actualizado:', total.toFixed(2));
+            console.log('UI del carrito actualizada correctamente');
+        }
+
+        // Mostrar notificación de agregado
+        function showAddToCartNotification(name) {
+            showNotification(`¡${name} agregado al carrito!`, 'success');
+        }
+
+        // Mostrar notificación general
+        function showNotification(message, type = 'success') {
+            const colors = {
+                success: 'linear-gradient(45deg, #28a745, #20c997)',
+                warning: 'linear-gradient(45deg, #ffc107, #fd7e14)',
+                info: 'linear-gradient(45deg, #17a2b8, #6f42c1)',
+                error: 'linear-gradient(45deg, #dc3545, #e83e8c)'
+            };
+            
+            const icons = {
+                success: 'fa-check-circle',
+                warning: 'fa-exclamation-triangle',
+                info: 'fa-info-circle',
+                error: 'fa-times-circle'
+            };
+            
+            const notification = document.createElement('div');
+            notification.style.cssText = `
+                position: fixed;
+                top: 120px;
+                right: 20px;
+                background: ${colors[type] || colors.success};
+                color: white;
+                padding: 15px 20px;
+                border-radius: 10px;
+                box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+                z-index: 1001;
+                animation: slideIn 0.3s ease;
+                max-width: 300px;
+                font-weight: 500;
+            `;
+            notification.innerHTML = `
+                <i class="fas ${icons[type] || icons.success} me-2"></i>
+                ${message}
+            `;
+            
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.style.animation = 'slideOut 0.3s ease';
+                setTimeout(() => notification.remove(), 300);
+            }, 3000);
+        }
+
+        // Toggle del modal del carrito
+        function toggleCart() {
+            const cartModal = new bootstrap.Modal(document.getElementById('cartModal'));
+            cartModal.show();
+        }
+
+        // Proceder al checkout
+        function proceedToCheckout() {
+            if (cart.length === 0) {
+                showNotification('Tu carrito está vacío', 'warning');
+                return;
+            }
+            
+            const total = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+            
+            // Crear modal de confirmación personalizado
+            const checkoutModal = document.createElement('div');
+            checkoutModal.innerHTML = `
+                <div class="modal fade" id="checkoutModal" tabindex="-1">
+                    <div class="modal-dialog">
+                        <div class="modal-content">
+                            <div class="modal-header bg-success text-white">
+                                <h5 class="modal-title">
+                                    <i class="fas fa-check-circle me-2"></i>¡Compra Exitosa!
+                                </h5>
+                                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                            </div>
+                            <div class="modal-body text-center">
+                                <div class="mb-4">
+                                    <i class="fas fa-pokeball fa-4x text-success mb-3"></i>
+                                    <h4>¡Felicitaciones!</h4>
+                                    <p class="lead">Has adquirido ${cart.reduce((sum, item) => sum + item.quantity, 0)} Pokémones</p>
+                                </div>
+                                <div class="alert alert-success">
+                                    <h5><i class="fas fa-coins me-2"></i>Total Pagado: $${total.toFixed(2)}</h5>
+                                </div>
+                                <p>¡Tus Pokémones han sido agregados a tu colección!</p>
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-success" data-bs-dismiss="modal" onclick="clearCart()">
+                                    <i class="fas fa-home me-2"></i>Continuar
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            document.body.appendChild(checkoutModal);
+            const modal = new bootstrap.Modal(document.getElementById('checkoutModal'));
+            modal.show();
+            
+            // Limpiar carrito después de la compra
+            setTimeout(() => {
+                clearCart();
+                modal.hide();
+                setTimeout(() => checkoutModal.remove(), 300);
+            }, 3000);
+        }
+
+        // Limpiar carrito
+        function clearCart() {
+            cart = [];
+            saveCart();
+            updateCartUI();
+            showNotification('Carrito limpiado', 'info');
+        }
+        
+        // Función de prueba para debuggear
+        function testCart() {
+            console.log('=== PRUEBA DEL CARRITO ===');
+            console.log('Carrito actual:', cart);
+            console.log('Elementos del DOM:');
+            console.log('- cart-float:', document.getElementById('cart-float'));
+            console.log('- cart-count:', document.getElementById('cart-count'));
+            console.log('- cart-items:', document.getElementById('cart-items'));
+            console.log('- cart-empty:', document.getElementById('cart-empty'));
+            console.log('- cart-total:', document.getElementById('cart-total'));
+            console.log('- cartModal:', document.getElementById('cartModal'));
+            
+            // Probar agregar un producto
+            console.log('Probando agregar Pikachu...');
+            addToCart(1, 'Pikachu', 1500.00, 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/25.png');
+            console.log('Carrito después de agregar:', cart);
+        }
+        
+        // Hacer la función de prueba disponible globalmente
+        window.testCart = testCart;
+
+        // Agregar estilos de animación
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes slideIn {
+                from { transform: translateX(100%); opacity: 0; }
+                to { transform: translateX(0); opacity: 1; }
+            }
+            @keyframes slideOut {
+                from { transform: translateX(0); opacity: 1; }
+                to { transform: translateX(100%); opacity: 0; }
+            }
+            .cart-pop {
+                animation: cartPop 0.4s ease;
+            }
+            @keyframes cartPop {
+                0% { transform: scale(1); }
+                30% { transform: scale(1.25); }
+                100% { transform: scale(1); }
+            }
+            .cart-shake { animation: cartShake 0.45s ease; }
+            @keyframes cartShake {
+                0% { transform: rotate(0deg); }
+                25% { transform: rotate(15deg); }
+                50% { transform: rotate(-15deg); }
+                75% { transform: rotate(8deg); }
+                100% { transform: rotate(0deg); }
+            }
+            #cart-float.cart-glow {
+                animation: cartGlow 0.6s ease;
+                box-shadow: 0 18px 45px rgba(255, 215, 0, 0.55);
+            }
+            @keyframes cartGlow {
+                0% { transform: scale(1); }
+                40% { transform: scale(1.06); }
+                100% { transform: scale(1); }
+            }
+        `;
+        document.head.appendChild(style);
+    </script>
+{% endblock %}

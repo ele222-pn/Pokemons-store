@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block titulo %}{% endblock %}</title>
+
+    
+    <link rel="stylesheet" href="{{ url_for('static',filename='/css/bootstrap.min.css')}}">
+    <link rel="stylesheet" href="{{ url_for('static',filename='/css/all.min.css')}}">
+    <link rel="stylesheet" href="{{ url_for('static',filename='/css/pokemon-effects.css')}}">
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --pokemon-blue: #3B82F6;
+            --pokemon-yellow: #FCD34D;
+            --pokemon-red: #EF4444;
+            --pokemon-green: #10B981;
+            --pokemon-purple: #8B5CF6;
+            --pokemon-orange: #F97316;
+            --pokemon-dark: #1F2937;
+            --pokemon-light: #F8FAFC;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            font-family: 'Roboto', sans-serif;
+            min-height: 100vh;
+            position: relative;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(circle at 20% 80%, rgba(120, 119, 198, 0.3) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(255, 119, 198, 0.3) 0%, transparent 50%),
+                radial-gradient(circle at 40% 40%, rgba(120, 219, 255, 0.3) 0%, transparent 50%);
+            z-index: -1;
+            animation: pokemonBackground 20s ease-in-out infinite;
+        }
+        
+        /* Contenedor principal centrado y legible */
+        .main-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 24px 16px;
+        }
+        
+        .readable {
+            line-height: 1.6;
+            color: #111827; /* near-black for good contrast on light blocks */
+        }
+
+        @keyframes pokemonBackground {
+            0%, 100% { opacity: 0.7; }
+            50% { opacity: 1; }
+        }
+    
+        nav.navbar {
+            background: linear-gradient(135deg, var(--pokemon-blue) 0%, var(--pokemon-purple) 100%);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(10px);
+            border-bottom: 3px solid var(--pokemon-yellow);
+            position: relative;
+            overflow: hidden;
+        }
+
+        nav.navbar::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            animation: pokemonShine 3s infinite;
+        }
+
+        @keyframes pokemonShine {
+            0% { left: -100%; }
+            100% { left: 100%; }
+        }
+    
+        .navbar-brand {
+            font-family: 'Press Start 2P', cursive;
+            font-weight: bold;
+            font-size: 1.2rem;
+            color: var(--pokemon-yellow) !important;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+            animation: pokemonGlow 2s ease-in-out infinite alternate;
+        }
+
+        @keyframes pokemonGlow {
+            from { text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5), 0 0 10px var(--pokemon-yellow); }
+            to { text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5), 0 0 20px var(--pokemon-yellow), 0 0 30px var(--pokemon-yellow); }
+        }
+    
+        .nav-link {
+            font-size: 1rem;
+            color: white !important;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            position: relative;
+            padding: 8px 16px !important;
+            border-radius: 20px;
+            margin: 0 5px;
+        }
+
+        .nav-link:hover {
+            color: var(--pokemon-yellow) !important;
+            background: rgba(255, 255, 255, 0.1);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+    
+        .form-control {
+            border-radius: 15px;
+            border: 2px solid var(--pokemon-blue);
+            transition: all 0.3s ease;
+            background: rgba(255, 255, 255, 0.9);
+        }
+
+        .form-control:focus {
+            border-color: var(--pokemon-yellow);
+            box-shadow: 0 0 0 0.2rem rgba(252, 211, 77, 0.25);
+            background: white;
+        }
+    
+        button.btn {
+            border-radius: 15px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        button.btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.5s;
+        }
+
+        button.btn:hover::before {
+            left: 100%;
+        }
+    
+        form {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+    
+        .btn-primary {
+            background: linear-gradient(135deg, var(--pokemon-blue) 0%, var(--pokemon-purple) 100%);
+            border: none;
+            color: white;
+        }
+    
+        .btn-primary:hover {
+            background: linear-gradient(135deg, var(--pokemon-purple) 0%, var(--pokemon-blue) 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(59, 130, 246, 0.4);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, var(--pokemon-green) 0%, #059669 100%);
+            border: none;
+        }
+
+        .btn-success:hover {
+            background: linear-gradient(135deg, #059669 0%, var(--pokemon-green) 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(16, 185, 129, 0.4);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, var(--pokemon-red) 0%, #DC2626 100%);
+            border: none;
+        }
+
+        .btn-danger:hover {
+            background: linear-gradient(135deg, #DC2626 0%, var(--pokemon-red) 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(239, 68, 68, 0.4);
+        }
+
+        .btn-warning {
+            background: linear-gradient(135deg, var(--pokemon-yellow) 0%, #D97706 100%);
+            border: none;
+            color: var(--pokemon-dark);
+        }
+
+        .btn-warning:hover {
+            background: linear-gradient(135deg, #D97706 0%, var(--pokemon-yellow) 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(252, 211, 77, 0.4);
+        }
+    
+        /* Responsivo para pantalla pequeña */
+        @media (max-width: 768px) {
+          .navbar-brand {
+            font-size: 0.9rem;
+          }
+    
+          .nav-link {
+            font-size: 0.9rem;
+            padding: 6px 12px !important;
+          }
+        }
+    
+        .footer{
+            position: relative;
+            width: 100%;
+            background: linear-gradient(135deg, var(--pokemon-dark) 0%, #374151 100%);
+            min-height: 120px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            border-top: 3px solid var(--pokemon-yellow);
+            margin-top: 50px;
+        }
+
+        .footer::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--pokemon-blue), var(--pokemon-yellow), var(--pokemon-red), var(--pokemon-green), var(--pokemon-purple));
+            animation: pokemonRainbow 3s linear infinite;
+        }
+
+        @keyframes pokemonRainbow {
+            0% { background-position: 0% 50%; }
+            100% { background-position: 200% 50%; }
+        }
+    
+        .social-icon{
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            margin: 10px 5px;
+            flex-wrap: wrap;
+        }       
+    
+        .icon-elem {
+            list-style: none;
+        }
+    
+        .icon{
+            color: var(--pokemon-yellow);
+            font-size: 28px;
+            display: inline-block;
+            margin: 0 15px;
+            transition: all 0.3s ease;
+            filter: drop-shadow(0 0 5px rgba(252, 211, 77, 0.5));
+        }
+    
+        .icon:hover{
+            transform: translateY(-5px) scale(1.2);
+            filter: drop-shadow(0 0 15px rgba(252, 211, 77, 0.8));
+        }
+    
+        .menu {
+            display: flex;
+            justify-content: center;
+            position: relative;
+            align-items: center;
+            margin: 10px 0;
+            flex-wrap: wrap;
+        }
+    
+        .menu-elem {
+            list-style: none;  
+        }
+    
+        .menu-icon {
+            color: white;
+            font-size: 16px;
+            display: inline-block;
+            text-decoration: none;
+            margin: 5px 15px;
+            opacity: 0.7;
+            transition: all 0.3s ease;
+            padding: 5px 10px;
+            border-radius: 10px;
+        }
+    
+        .menu-icon:hover {
+            opacity: 1;
+            background: rgba(255, 255, 255, 0.1);
+            transform: translateY(-2px);
+        }
+    
+        .text{
+            color: white;
+            text-align: center;
+            margin-top: 15px;
+            margin-bottom: 10px;
+            font-size: 16px;
+            font-weight: 300;
+        }
+
+        /* Animaciones adicionales */
+        .pokemon-card {
+            transition: all 0.3s ease;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .pokemon-card:hover {
+            transform: translateY(-10px) scale(1.02);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .pokemon-badge {
+            background: linear-gradient(135deg, var(--pokemon-blue), var(--pokemon-purple));
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            display: inline-block;
+            margin: 5px;
+        }
+
+        .pokemon-type-fire { background: linear-gradient(135deg, var(--pokemon-red), #DC2626); }
+        .pokemon-type-water { background: linear-gradient(135deg, var(--pokemon-blue), #1D4ED8); }
+        .pokemon-type-grass { background: linear-gradient(135deg, var(--pokemon-green), #059669); }
+        .pokemon-type-electric { background: linear-gradient(135deg, var(--pokemon-yellow), #D97706); }
+        .pokemon-type-psychic { background: linear-gradient(135deg, var(--pokemon-purple), #7C3AED); }
+    </style>
+</head>
+<body>
+{% block navbar %}
+<nav class="navbar navbar-expand-lg">
+    <div class="container-fluid">
+        <a class="navbar-brand" href="/">
+            <i class="fa-solid fa-dragon" style="color: var(--pokemon-yellow);"></i>
+            Pokémon Store
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent"
+            aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarSupportedContent">
+            <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                <li class="nav-item">
+                    {{ iniciar|safe }}
+                </li>
+                <li class="nav-item">
+                    {{ registrar|safe }}
+                </li>
+                
+                <li class="nav-item">
+                    <a class="nav-link" href="/user">
+                        <i class="fa-solid fa-pokeball" style="margin-right: 5px;"></i>
+                        Mis Pokémones
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="/perfil">
+                        <i class="fa-solid fa-user-ninja" style="margin-right: 5px;"></i>
+                        Mi Perfil
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="/achievements">
+                        <i class="fa-solid fa-trophy" style="margin-right: 5px;"></i>
+                        Logros
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="/evolution">
+                        <i class="fa-solid fa-arrow-up-right-dots" style="margin-right: 5px;"></i>
+                        Evolución
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="/sUsuario">
+                        <i class="fa-solid fa-users" style="margin-right: 5px;"></i>
+                        Entrenadores
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="/sProducto">
+                        <i class="fa-solid fa-box" style="margin-right: 5px;"></i>
+                        Tienda
+                    </a>
+                </li>
+            </ul>
+           
+        </div>
+    </div>
+</nav>
+{% endblock %}
+    
+    <main class="main-container">
+        {% block contenido %}{% endblock %}
+    </main>
+
+    {% block footer %}
+    <footer class="footer">
+        <ul class="social-icon">
+            <li class="icon-elem">
+                <a href="#" class="icon">
+                    <i class="fa-brands fa-youtube"></i>
+                </a>
+            </li>
+            <li class="icon-elem">
+                <a href="#" class="icon">
+                    <i class="fa-brands fa-instagram"></i>  
+                </a>
+            </li>
+            <li class="icon-elem">
+                <a href="#" class="icon">
+                    <i class="fa-brands fa-whatsapp"></i>
+                </a>
+            </li>
+            <li class="icon-elem">
+                <a href="#" class="icon">
+                    <i class="fa-brands fa-facebook"></i> 
+                </a>
+            </li>
+            <li class="icon-elem">
+                <a href="#" class="icon">
+                    <i class="fa-regular fa-envelope"></i>
+                </a>
+            </li>
+        </ul>
+        <ul class="menu">
+            <li class="menu-elem">
+                <a href="/" class="menu-icon"> Inicio</a>
+            </li>
+            <li class="menu-elem">
+                <a href="#" class="menu-icon"> Equipo</a>
+            </li>
+            <li class="menu-elem">
+                <a href="#" class="menu-icon">Contacto </a>
+            </li>
+            <li class="menu-elem">
+                <a href="#" class="menu-icon">Video </a>
+            </li>
+            <li class="menu-elem">
+                <a href="#" class="menu-icon">Sobre Nosotros </a>
+            </li>
+        </ul>
+        <p class="text">¡Atrapa todos los Pokémones!</p>
+        <p class="text">© 2024 Pokémon Store, Inc</p>
+    </footer>
+    {% endblock %}
+
+    <script src="{{ url_for('static',filename='/js/bootstrap.bundle.min.js')}}"></script>
+    <script src="{{ url_for('static',filename='/js/all.min.js')}}"></script>
+    <script src="{{ url_for('static',filename='/js/scrollreveal.min.js')}}"></script>
+    <script src="{{ url_for('static',filename='/js/pokemon-interactions.js')}}"></script>
+</body>
+</html>

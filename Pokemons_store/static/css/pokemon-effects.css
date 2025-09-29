@@ -1,0 +1,249 @@
+/* Efectos adicionales para Pokémon Store */
+
+/* Animaciones de Pokéball */
+@keyframes pokeballSpin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+.pokeball-spin {
+    animation: pokeballSpin 2s linear infinite;
+}
+
+/* Efecto de brillo para elementos importantes */
+@keyframes pokemonShimmer {
+    0% { background-position: -200% center; }
+    100% { background-position: 200% center; }
+}
+
+.pokemon-shimmer {
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+    background-size: 200% 100%;
+    animation: pokemonShimmer 2s infinite;
+}
+
+/* Efecto de partículas flotantes */
+.pokemon-particles {
+    position: relative;
+    overflow: hidden;
+}
+
+.pokemon-particles::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="20" cy="20" r="1" fill="rgba(255,255,255,0.1)"/><circle cx="80" cy="40" r="0.5" fill="rgba(255,255,255,0.1)"/><circle cx="40" cy="80" r="0.8" fill="rgba(255,255,255,0.1)"/><circle cx="60" cy="60" r="0.3" fill="rgba(255,255,255,0.1)"/></svg>');
+    animation: pokemonParticles 20s linear infinite;
+    pointer-events: none;
+}
+
+@keyframes pokemonParticles {
+    0% { transform: translateY(0); }
+    100% { transform: translateY(-100px); }
+}
+
+/* Efecto de hover para cards de Pokémon */
+.pokemon-card-hover {
+    transition: all 0.3s ease;
+    position: relative;
+}
+
+.pokemon-card-hover:hover {
+    transform: translateY(-10px) scale(1.02);
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+}
+
+.pokemon-card-hover:hover::after {
+    content: '✨';
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    font-size: 1.5rem;
+    animation: pokemonSparkle 1s ease-in-out infinite;
+}
+
+@keyframes pokemonSparkle {
+    0%, 100% { opacity: 0.5; transform: scale(1); }
+    50% { opacity: 1; transform: scale(1.2); }
+}
+
+/* Efecto de tipo Pokémon */
+.pokemon-type-badge {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+    transition: all 0.3s ease;
+}
+
+.pokemon-type-badge:hover {
+    transform: scale(1.1);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+
+/* Efecto de carga Pokémon */
+.pokemon-loading {
+    display: inline-block;
+    width: 20px;
+    height: 20px;
+    border: 3px solid rgba(255, 255, 255, 0.3);
+    border-radius: 50%;
+    border-top-color: var(--pokemon-yellow);
+    animation: pokemonLoading 1s ease-in-out infinite;
+}
+
+@keyframes pokemonLoading {
+    to { transform: rotate(360deg); }
+}
+
+/* Efecto de texto brillante */
+.pokemon-glow-text {
+    text-shadow: 0 0 10px currentColor, 0 0 20px currentColor, 0 0 30px currentColor;
+    animation: pokemonTextGlow 2s ease-in-out infinite alternate;
+}
+
+@keyframes pokemonTextGlow {
+    from { text-shadow: 0 0 10px currentColor, 0 0 20px currentColor, 0 0 30px currentColor; }
+    to { text-shadow: 0 0 20px currentColor, 0 0 30px currentColor, 0 0 40px currentColor; }
+}
+
+/* Efecto de botón Pokémon */
+.pokemon-button {
+    position: relative;
+    overflow: hidden;
+    transition: all 0.3s ease;
+}
+
+.pokemon-button::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+    transition: left 0.5s;
+}
+
+.pokemon-button:hover::before {
+    left: 100%;
+}
+
+.pokemon-button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+}
+
+/* Efecto de modal Pokémon */
+.pokemon-modal-backdrop {
+    background: rgba(0, 0, 0, 0.8);
+    backdrop-filter: blur(5px);
+}
+
+.pokemon-modal-content {
+    border: 3px solid var(--pokemon-yellow);
+    border-radius: 20px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+    animation: pokemonModalAppear 0.3s ease-out;
+}
+
+@keyframes pokemonModalAppear {
+    from { 
+        opacity: 0; 
+        transform: scale(0.8) translateY(-50px); 
+    }
+    to { 
+        opacity: 1; 
+        transform: scale(1) translateY(0); 
+    }
+}
+
+/* Efecto de scroll suave */
+html {
+    scroll-behavior: smooth;
+}
+
+/* Efecto de gradiente animado para fondos */
+.pokemon-gradient-bg {
+    background: linear-gradient(-45deg, var(--pokemon-blue), var(--pokemon-purple), var(--pokemon-red), var(--pokemon-yellow));
+    background-size: 400% 400%;
+    animation: pokemonGradientShift 15s ease infinite;
+}
+
+@keyframes pokemonGradientShift {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+}
+
+/* Efecto de hover para enlaces */
+.pokemon-link {
+    position: relative;
+    text-decoration: none;
+    transition: all 0.3s ease;
+}
+
+.pokemon-link::after {
+    content: '';
+    position: absolute;
+    width: 0;
+    height: 2px;
+    bottom: -2px;
+    left: 0;
+    background: var(--pokemon-yellow);
+    transition: width 0.3s ease;
+}
+
+.pokemon-link:hover::after {
+    width: 100%;
+}
+
+/* Efecto de entrada para elementos */
+.pokemon-fade-in {
+    animation: pokemonFadeIn 0.6s ease-out;
+}
+
+@keyframes pokemonFadeIn {
+    from { 
+        opacity: 0; 
+        transform: translateY(30px); 
+    }
+    to { 
+        opacity: 1; 
+        transform: translateY(0); 
+    }
+}
+
+/* Efecto de pulso para elementos importantes */
+.pokemon-pulse {
+    animation: pokemonPulse 2s infinite;
+}
+
+@keyframes pokemonPulse {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.05); }
+    100% { transform: scale(1); }
+}
+
+/* Responsive para móviles */
+@media (max-width: 768px) {
+    .pokemon-card-hover:hover {
+        transform: translateY(-5px) scale(1.01);
+    }
+    
+    .pokemon-type-badge {
+        font-size: 0.7rem;
+        padding: 3px 8px;
+    }
+    
+    .pokemon-glow-text {
+        text-shadow: 0 0 5px currentColor, 0 0 10px currentColor;
+    }
+}

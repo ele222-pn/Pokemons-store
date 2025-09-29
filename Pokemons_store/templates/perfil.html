@@ -1,0 +1,324 @@
+{% extends 'layout.html' %}
+{% block titulo %} Mi Perfil - Pokémon Store {% endblock %}
+
+{% block contenido %}
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            font-family: 'Roboto', sans-serif;
+            min-height: 100vh;
+        }
+
+        .profile-card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .profile-header {
+            background: linear-gradient(45deg, #ff6b6b, #4ecdc4);
+            color: white;
+            border-radius: 15px 15px 0 0;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .profile-avatar {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            border: 4px solid white;
+            margin: 0 auto 20px;
+            background: linear-gradient(45deg, #ff6b6b, #4ecdc4);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            color: white;
+            background-image: url('https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/25.png');
+            background-size: cover;
+            background-position: center;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            padding: 30px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+
+        .info-section {
+            padding: 30px;
+            border-top: 1px solid #eee;
+        }
+
+        .info-title {
+            color: #333;
+            font-weight: bold;
+            margin-bottom: 20px;
+            font-size: 1.3rem;
+        }
+
+        .info-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .info-label {
+            font-weight: 600;
+            color: #555;
+        }
+
+        .info-value {
+            color: #333;
+        }
+
+        .pokemon-team {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .pokemon-card {
+            background: linear-gradient(135deg, #ff9a9e, #fecfef);
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            color: #333;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .pokemon-name {
+            font-weight: bold;
+            font-size: 1.1rem;
+            margin-bottom: 5px;
+        }
+
+        .pokemon-level {
+            background: rgba(255, 255, 255, 0.7);
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-size: 0.8rem;
+            margin-bottom: 5px;
+        }
+
+        .pokemon-type {
+            background: rgba(0, 0, 0, 0.1);
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-size: 0.8rem;
+        }
+
+        .inventory-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .item-card {
+            background: linear-gradient(135deg, #a8edea, #fed6e3);
+            padding: 10px;
+            border-radius: 8px;
+            text-align: center;
+            font-size: 0.9rem;
+            color: #333;
+        }
+
+        .purchase-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 0;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .btn-pokemon {
+            background: linear-gradient(45deg, #ff6b6b, #4ecdc4);
+            border: none;
+            color: white;
+            padding: 12px 30px;
+            border-radius: 25px;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+
+        .btn-pokemon:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            color: white;
+        }
+
+        .badge-type {
+            background: linear-gradient(45deg, #ff6b6b, #4ecdc4);
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+        }
+    </style>
+    <div class="container-fluid py-4">
+        <div class="row justify-content-center">
+            <div class="col-12 col-lg-10">
+                <div class="profile-card">
+                    <!-- Header del Perfil -->
+                    <div class="profile-header">
+                        <div class="profile-avatar">
+                            <i class="fas fa-user"></i>
+                        </div>
+                        <h2>{{ current_user.nombre }}</h2>
+                        <p class="mb-0">{{ current_user.correo }}</p>
+                        <span class="badge bg-light text-dark mt-2">
+                            {% if current_user.perfil == 'A' %}
+                                <i class="fas fa-crown me-1"></i>Administrador
+                            {% else %}
+                                <i class="fas fa-user me-1"></i>{{ stats.tipo_entrenador }}
+                            {% endif %}
+                        </span>
+                    </div>
+
+                    <!-- Estadísticas del Entrenador -->
+                    {% if stats %}
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-number">{{ stats.nivel_entrenador }}</div>
+                            <div class="stat-label">Nivel de Entrenador</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-number">{{ stats.pokemon_capturados }}</div>
+                            <div class="stat-label">Pokémones Capturados</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-number">{{ stats.experiencia_total }}</div>
+                            <div class="stat-label">Experiencia Total</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-number">{{ stats.batallas_ganadas }}</div>
+                            <div class="stat-label">Batallas Ganadas</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-number">{{ stats.batallas_perdidas }}</div>
+                            <div class="stat-label">Batallas Perdidas</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-number">{{ stats.medallas_gimnasio }}</div>
+                            <div class="stat-label">Medallas de Gimnasio</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-number">{{ stats.porcentaje_victorias }}%</div>
+                            <div class="stat-label">% de Victorias</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-number">${{ "{:,}".format(stats.creditos) }}</div>
+                            <div class="stat-label">Créditos</div>
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <!-- Información Personal -->
+                    <div class="info-section">
+                        <h4 class="info-title"><i class="fas fa-user-circle me-2"></i>Información Personal</h4>
+                        <div class="info-item">
+                            <span class="info-label">Edad:</span>
+                            <span class="info-value">{{ stats.edad }} años</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">Ciudad de Origen:</span>
+                            <span class="info-value">{{ stats.ciudad_origen }}</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">Fecha de Inicio:</span>
+                            <span class="info-value">{{ stats.fecha_inicio }}</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">Pokémon Favorito:</span>
+                            <span class="info-value">{{ stats.pokemon_favorito }}</span>
+                        </div>
+                    </div>
+
+                    <!-- Equipo Pokémon -->
+                    <div class="info-section">
+                        <h4 class="info-title"><i class="fas fa-users me-2"></i>Mi Equipo Pokémon</h4>
+                        <div class="pokemon-team">
+                            {% for pokemon in stats.equipo_pokemon %}
+                            <div class="pokemon-card">
+                                <div class="pokemon-name">{{ pokemon.nombre }}</div>
+                                <div class="pokemon-level">Nivel {{ pokemon.nivel }}</div>
+                                <div class="pokemon-type">{{ pokemon.tipo }}</div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <!-- Inventario -->
+                    <div class="info-section">
+                        <h4 class="info-title"><i class="fas fa-backpack me-2"></i>Mi Inventario</h4>
+                        <div class="inventory-grid">
+                            {% for item in stats.inventario %}
+                            <div class="item-card">{{ item }}</div>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <!-- Compras Recientes -->
+                    <div class="info-section">
+                        <h4 class="info-title"><i class="fas fa-shopping-cart me-2"></i>Compras Recientes</h4>
+                        {% for compra in stats.compras_recientes %}
+                        <div class="purchase-item">
+                            <div>
+                                <strong>{{ compra.item }}</strong>
+                                <small class="text-muted">x{{ compra.cantidad }}</small>
+                            </div>
+                            <div>
+                                <span class="text-success">${{ compra.precio }}</span>
+                                <small class="text-muted">{{ compra.fecha }}</small>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+
+                    <!-- Botones de Acción -->
+                    <div class="info-section text-center">
+                        <a href="{{ url_for('list_products') }}" class="btn btn-pokemon me-3">
+                            <i class="fas fa-store me-2"></i>Ir a la Tienda
+                        </a>
+                        <a href="{{ url_for('user_dashboard') }}" class="btn btn-outline-primary">
+                            <i class="fas fa-tachometer-alt me-2"></i>Dashboard
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

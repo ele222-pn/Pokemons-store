@@ -1,0 +1,191 @@
+
+<!DOCTYPE html>
+<html lang="es">
+  {% extends 'layout.html' %}
+    {% block titulo %} Iniciar Sesion {% endblock %}
+    {% block contenido %}
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pokémon Store - Iniciar Sesión</title>
+  <!-- Bootstrap CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Font Awesome -->
+  <script src="https://kit.fontawesome.com/a244cade9a.js" crossorigin="anonymous"></script>
+  <style>
+    body {
+      background-color: #d5d8dc;
+      font-family: Arial, sans-serif;
+    }
+
+    nav.navbar {
+      background-color: red;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+    }
+
+    .navbar-brand {
+      font-weight: bold;
+      font-size: 1.5rem;
+      color: white !important;
+    }
+
+    .nav-link {
+      font-size: 1.1rem;
+      color: black !important;
+    }
+
+    .nav-link:hover {
+      color: grey !important;
+    }
+
+    .form-control {
+      border-radius: 10px;
+    }
+
+    button.btn {
+      border-radius: 10px;
+    }
+
+    .footer {
+      text-align: center;
+    }
+
+    form {
+      background-color: white;
+      padding: 30px;
+      border-radius: 10px;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+    }
+
+    .btn-primary {
+      background-color: #74C0FC;
+      border-color: #74C0FC;
+    }
+
+    .btn-primary:hover {
+      background-color: #5A9ED8;
+      border-color: #5A9ED8;
+    }
+
+    /* Responsivo para pantalla pequeña */
+    @media (max-width: 768px) {
+      .navbar-brand {
+        font-size: 1.2rem;
+      }
+
+      .nav-link {
+        font-size: 1rem;
+      }
+    }
+
+    .footer{
+        position: relative;
+        width: 100%;
+        background: red;
+        min-height: 100px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        flex-direction: column;
+       }
+
+        .social-icon{
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            margin: 10px 5px;
+            flex-wrap: wrap;
+        }       
+
+        .icon-elem {
+            list-style: none;
+        }
+
+        .icon{
+            color: white;
+            font-size: 32px;
+            display: inline-block;
+            margin: 0 10px;
+            transition: 0.5s;      
+        }
+
+        .icon:hover{
+            transform: translateY(-10px);       
+        }
+
+        .menu {
+            display: flex;
+            justify-content: center;
+            position: relative;
+            align-items: center;
+            margin: 10px 0;
+            flex-wrap: wrap;
+        }
+
+        .menu-elem {
+            list-style: none;  
+        }
+
+        .menu-icon {
+            color: white;
+            font-size: 20px;
+            display: inline-block;
+            text-decoration: none;
+            margin: 5px 10px;
+            opacity: 0.5;
+            transition: 0.3s;
+        }
+
+        .menu-icon:hover {
+            opacity: 1;
+        }
+
+        .text{
+            color: white;
+            text-align: center;
+            margin-top: 15px;
+            margin-bottom: 10px;
+            font-size: 20px;
+        }
+  </style>
+</head>
+<body>
+
+  
+
+<div class="container d-flex justify-content-center align-items-center" style="min-height: 100vh;">
+  <form action="/signin" method="post" style="width: 100%; max-width: 400px;">
+    <h2 class="text-center mb-4">
+        <i class="fa-solid fa-pokeball" style="margin-right: 10px; color: var(--pokemon-yellow);"></i>
+        Iniciar Sesión de Entrenador
+    </h2>
+    <!-- Mensajes de éxito o error -->
+  
+  
+
+    <div class="mb-3">
+      <label for="exampleInputEmail1" class="form-label">
+        <i class="fa-solid fa-envelope" style="margin-right: 8px; color: var(--pokemon-blue);"></i>
+        Correo del Entrenador
+      </label>
+      <input type="email" name="correo" class="form-control" id="exampleInputEmail1" aria-describedby="emailHelp" placeholder="entrenador@pokemon.com" required>
+    </div>
+
+    <div class="mb-3">
+      <label for="exampleInputPassword1" class="form-label">
+        <i class="fa-solid fa-lock" style="margin-right: 8px; color: var(--pokemon-red);"></i>
+        Contraseña
+      </label>
+      <input type="password" name="clave" class="form-control" id="exampleInputPassword1" placeholder="Tu contraseña secreta" required>
+    </div>
+
+    <button type="submit" class="btn btn-primary w-100">
+      <i class="fa-solid fa-sign-in-alt" style="margin-right: 8px;"></i>
+      Entrar al Gimnasio
+    </button>
+  </form>
+</div>
+
+{% endblock %}
+  

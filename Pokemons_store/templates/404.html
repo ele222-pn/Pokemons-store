@@ -1,0 +1,100 @@
+
+{% extends 'layout.html' %}
+{% block titulo %} Página No Encontrada - Pokémon Store {% endblock %}
+{% block navbar %}{% endblock %}
+{% block footer %}{% endblock %}
+{% block contenido %}
+<style>
+    body.error-404 {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        font-family: 'Roboto', sans-serif;
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    .error-container {
+        text-align: center;
+        color: white;
+        margin-top: 60px;
+        margin-bottom: 60px;
+    }
+    .error-code {
+        font-size: 8rem;
+        font-weight: bold;
+        text-shadow: 0 0 20px rgba(255, 255, 255, 0.5);
+        margin-bottom: 20px;
+        animation: pulse 2s infinite;
+    }
+    .error-message {
+        font-size: 2rem;
+        margin-bottom: 30px;
+    }
+    .error-description {
+        font-size: 1.2rem;
+        margin-bottom: 40px;
+        opacity: 0.9;
+    }
+    .pokemon-icon {
+        font-size: 4rem;
+        margin-bottom: 30px;
+        animation: bounce 2s infinite;
+    }
+    .btn-pokemon {
+        background: linear-gradient(45deg, #ff6b6b, #4ecdc4);
+        border: none;
+        color: white;
+        padding: 15px 30px;
+        border-radius: 25px;
+        font-weight: bold;
+        font-size: 1.1rem;
+        transition: all 0.3s ease;
+        text-decoration: none;
+        display: inline-block;
+    }
+    .btn-pokemon:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+        color: white;
+    }
+    @keyframes pulse {
+        0% { transform: scale(1); }
+        50% { transform: scale(1.05); }
+        100% { transform: scale(1); }
+    }
+    @keyframes bounce {
+        0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+        40% { transform: translateY(-10px); }
+        60% { transform: translateY(-5px); }
+    }
+</style>
+<div class="error-container">
+    <div class="pokemon-icon">
+        <i class="fas fa-question-circle"></i>
+    </div>
+    <div class="error-code">404</div>
+    <div class="error-message">
+        ¡Oops! Página No Encontrada
+    </div>
+    <div class="error-description">
+        Parece que el Pokémon que buscas se ha escapado.<br>
+        La página que estás buscando no existe o ha sido movida.
+    </div>
+    <div class="d-flex gap-3 justify-content-center flex-wrap">
+        <a href="/" class="btn btn-pokemon">
+            <i class="fas fa-home me-2"></i>Ir al Inicio
+        </a>
+        <a href="javascript:history.back()" class="btn btn-pokemon">
+            <i class="fas fa-arrow-left me-2"></i>Volver Atrás
+        </a>
+    </div>
+    <div class="mt-4">
+        <small class="opacity-75">
+            Si crees que esto es un error, contacta al administrador.
+        </small>
+    </div>
+</div>
+<script>
+    document.body.classList.add('error-404');
+</script>
+{% endblock %}
